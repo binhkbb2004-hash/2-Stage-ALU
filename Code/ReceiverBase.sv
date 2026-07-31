@@ -1,10 +1,10 @@
 
 class ReceiverBase;
-	virtual Execute_io.TB Execute;	// interface signals
-	virtual DUT_probe_if Prober; // Probe signals
+	virtual Execute_io.TB Execute;	
+	virtual DUT_probe_if Prober; 
 	
-	string   name;		// unique identifier
-	OutputPacket   pkt2cmp;		// actual Packet object
+	string   name;		
+	OutputPacket   pkt2cmp;		
 	reg	[`REGISTER_WIDTH-1:0]	aluout2cmp;
 	reg				mem_en2cmp;
 	reg	[`REGISTER_WIDTH-1:0]	memout2cmp;
@@ -12,7 +12,7 @@ class ReceiverBase;
 	reg 			      prev_mem_en = 0;
 	reg [`REGISTER_WIDTH-1:0] prev_memout = 0;
 
-	// Connections for the Probe signals
+	//Probe signal interface
 	reg 	[`REGISTER_WIDTH-1:0]	aluin1_cmp;
 	reg 	[`REGISTER_WIDTH-1:0]	aluin2_cmp; 
 	reg 	[2:0]			opselect_cmp;
@@ -42,7 +42,7 @@ task ReceiverBase::recv();
 	pkt2cmp.mem_data_write_out = memout2cmp;
 	pkt2cmp.carry			= carry2cmp;
 	
-	// Probe the internal signals as well.	
+	//Probe signal interface
 	pkt2cmp.aluin1 = aluin1_cmp; 
 	pkt2cmp.aluin2 = aluin2_cmp; 
 	pkt2cmp.opselect = opselect_cmp;

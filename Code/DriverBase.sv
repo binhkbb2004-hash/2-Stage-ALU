@@ -23,16 +23,11 @@ task DriverBase::send();
 	send_payload();
 endtask
 
-task DriverBase::send_payload();
-	//$display($time, "ns:  [DRIVER] Sending Payload Begin");
-	
+task DriverBase::send_payload();	
 	Execute.cb.src1			<=	payload_src1;
 	Execute.cb.src2			<=	payload_src2;
 	Execute.cb.imm			<=	payload_imm;
 	Execute.cb.mem_data_read_in	<=	payload_mem_data;
 	Execute.cb.control_in 		<=  	payload_control_in;
-	Execute.cb.enable_ex		<=  	payload_enable;
-	
-	// This is where we would be sending the data out into a queue for the Scoreboard
-		
+	Execute.cb.enable_ex		<=  	payload_enable;	
 endtask

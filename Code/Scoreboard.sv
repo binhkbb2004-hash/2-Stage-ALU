@@ -4,10 +4,10 @@ class Scoreboard;
 	OutputPacket   pkt2cmp = new();
 
 	typedef mailbox #(Packet) out_box_type;
-	out_box_type driver_mbox;	// mailbox for Packet objects from Drivers
+	out_box_type driver_mbox;	// mailbox for Packet from Drivers
 
 	typedef mailbox #(OutputPacket) rx_box_type;
-	rx_box_type 	receiver_mbox;	// mailbox for Packet objects from Receiver
+	rx_box_type 	receiver_mbox;	// mailbox for Packet from Receiver
 
 	reg	[`REGISTER_WIDTH-1:0] 	aluout_chk = 0;
 	reg				mem_en_chk;
@@ -53,7 +53,6 @@ task Scoreboard::start();
 		forever 
 		begin
 			if(receiver_mbox.try_get(pkt2cmp)) begin
-				// $display ($time, "[SCOREBOARD] Grabbing Data From both Driver and Receiver");
 				driver_mbox.get(pkt_sent);
 				check();
 			end
@@ -63,7 +62,6 @@ task Scoreboard::start();
 			end
 		end
 	join_none
-	//$display ($time, "[SCOREBOARD] Forking of Process Finished");
 endtask
 
 task Scoreboard::check();
@@ -81,17 +79,16 @@ task Scoreboard::check();
 endtask
 
 task Scoreboard::check_arith();
-	 //$display($time, "ns:  	[CHECK_ARITH] Golden Incoming Arithmetic enable = %b", enable_arith_chk);
-	 $display($time, "ns:  	[CHECK_ARITH] Golden Incoming ALUIN = %h  %h ", aluin1_chk, aluin2_chk);
-	 $display($time, "ns:  	[CHECK_ARITH] Golden Incoming CONTROL = %h(opselect)  %h(operation) ", opselect_chk, operation_chk);
+	 $display($time, "ns:  	[CHECK_ARITH] Golden ALUIN = %h  %h ", aluin1_chk, aluin2_chk);
+	 $display($time, "ns:  	[CHECK_ARITH] Golden CONTROL = %h(opselect)  %h(operation) ", opselect_chk, operation_chk);
 	
 	if(1 == enable_arith_chk) begin
-		if ((opselect_chk == `ARITH_LOGIC))	// arithmetic
+		if ((opselect_chk == `ARITH_LOGIC))	// arith
 		begin
 			case(operation_chk)
 				`ADD : 	begin	aluout_chk = aluin1_chk + aluin2_chk; end
 				`HADD: 	begin   {aluout_half_chk} = aluin1_chk[15:0] + aluin2_chk[15:0]; 
-								aluout_chk = {{16{aluout_half_chk[15]}},aluout_half_chk[15:0]}; end //Code mẫu tính sai ở đây, sửa lại cho đúng 
+								aluout_chk = {{16{aluout_half_chk[15]}},aluout_half_chk[15:0]}; end 
 				`SUB: 	begin   aluout_chk = aluin1_chk - aluin2_chk; end 
 				`NOT: 	begin   aluout_chk = ~aluin2_chk; end 
 				`AND: 	begin   aluout_chk = aluin1_chk & aluin2_chk; end
@@ -105,7 +102,7 @@ task Scoreboard::check_arith();
 		aluout_chk = 0;
 	end
 
-	// --- BỘ SO SÁNH VÀ ĐẾM PASS/FAIL TỪNG GÓI TIN ---
+	//  SO SÁNH VÀ ĐẾM PASS/FAIL TỪNG GÓI TIN 
 	if (pkt2cmp.aluout === aluout_chk) begin
 		pass_count++;
 		$display($time, "ns: [TC1 - ARITH] [PASS] | OP: %0d | In1: %0d, In2: %0d -> ALU_OUT: %0d", 
@@ -137,9 +134,9 @@ task Scoreboard::check_preproc();
 
 	if (((pkt_sent.opselect_gen == `ARITH_LOGIC)||((pkt_sent.opselect_gen == `MEM_READ) && (pkt_sent.immp_regn_op_gen==1))) && pkt_sent.enable) begin 
 		if((1 == pkt_sent.immp_regn_op_gen)) begin
-			if (pkt_sent.opselect_gen == `MEM_READ) // memory read operation that needs to go to dest 
+			if (pkt_sent.opselect_gen == `MEM_READ) 
 				aluin2_chk = pkt_sent.mem_data;
-			else // here we assume that the operation must be a arithmetic operation
+			else 
 				aluin2_chk = pkt_sent.imm;
 		end
 		else begin
@@ -204,8 +201,7 @@ task Scoreboard::check_shift();
 		carry_chk = 0;
 	end
 
-	// --- SO SÁNH VÀ ĐẾM PASS/FAIL TỪNG GÓI TIN ---
-	//kiểm tra cả cờ CARRY
+	// SO SÁNH VÀ ĐẾM PASS/FAIL TỪNG GÓI TIN
 	if ((pkt2cmp.aluout === aluout_chk) && (pkt2cmp.carry === carry_chk)) begin
 		pass_count++;
 		$display($time, "ns: [TC2 - SHIFT] [PASS] | OP: %0d | In1: %h, Shift: %0d -> OUT: %h, CARRY: %b", 
@@ -233,7 +229,7 @@ task Scoreboard::check_mem();
 			memout_chk = 0;
 		end
 		
-		// ALU hoàn toàn bị ngắt ở lệnh Ghi
+		// ALU bị ngắt ở lệnh Ghi
 		aluout_chk = 0; 
 		carry_chk = 0;
 		
@@ -254,8 +250,8 @@ task Scoreboard::check_mem();
 	// MEM_READ
 	
 	else if (opselect_chk == `MEM_READ) begin
-		mem_en_chk = 1'b0; // Không ghi
-		carry_chk  = 1'b0; // Spec: Lệnh Đọc luôn có carry = 0
+		mem_en_chk = 1'b0;
+		carry_chk  = 1'b0; // Spec: Đọc có carry = 0
 		
 		case(operation_chk)
 			// 000: LOADBYTE (Kéo dài bit dấu của 8-bit cuối)
@@ -293,9 +289,6 @@ endtask
 
 function void Scoreboard::report();
 	$display("\n==================================================");
-	//$display("        TESTCASE 1 (ARITH_LOGIC) FINAL REPORT     ");
-	//$display("        TESTCASE 2 (SHIFT_REG) FINAL REPORT       ");
-	//$display("        TESTCASE 3 (MEMORY_RW) FINAL REPORT       ");
 	$display("                    FINAL REPORT                  ");
 	$display("==================================================");
 	$display(" Total Packets Checked : %0d", pass_count + fail_count);

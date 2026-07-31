@@ -29,21 +29,18 @@ task Generator::gen();
 		$display(" \n%m\n[ERROR]%0d gen(): Randomization Failed!", $time);
 		$finish;	
 	end
-	pkt2send.enable = 1'b1;
-	//$display ($time, " [GENERATOR] Packet Generation done .. Now to put it in Driver mailbox");	
+	pkt2send.enable = 1'b1;	
 endtask
 
 task Generator::start();
-	  //$display ($time, "ns:  [GENERATOR] Generator Started");
 	  fork
 		  for (int i=0; i<number_packets || number_packets <= 0; i++) 
 		  begin
 			  gen();
 			  begin 
 			      Packet pkt = new pkt2send; 
-			      in_box.put(pkt); // FUNNY .. 
+			      in_box.put(pkt); 
 			  end
 		  end
-		  //$display($time, "ns:  [GENERATOR] Generation Finished Creating %d Packets  ", number_packets);
       join_none
 endtask

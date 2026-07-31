@@ -6,10 +6,10 @@ class Packet;
 	rand	reg	[32-1:0] 	imm;		
 	rand	reg	[32-1:0] 	mem_data;		
 	rand	reg				immp_regn_op_gen;
-	rand	reg 	[2:0]			operation_gen;
-	rand	reg 	[2:0]			opselect_gen;
+	rand	reg [2:0]		operation_gen;
+	rand	reg [2:0]		opselect_gen;
 	
-	reg					enable;
+	reg		enable;
 	string 	name;
 	
 	constraint Limit {

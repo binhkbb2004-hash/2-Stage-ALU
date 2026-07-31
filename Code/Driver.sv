@@ -1,12 +1,11 @@
 
 class Driver extends DriverBase;
-  //mailbox in_box;	// Generator mailbox // QUESTA QUIRK
+  //mailbox in_box Generator mailbox
   typedef mailbox #(Packet) in_box_type;
   in_box_type in_box = new;
-  //mailbox out_box;	// Scoreboard mailbox // QUESTA QUIRK
+  //mailbox out_box Scoreboard mailbox
   typedef mailbox #(Packet) out_box_type;
   out_box_type out_box = new;
-  //semaphore sem[];	// output port arbitration
 
   extern function new(string name = "Driver", in_box_type in_box, out_box_type out_box, virtual Execute_io.TB Execute);
   extern virtual task start();
@@ -22,14 +21,12 @@ task Driver::start();
 	reg	[6:0]	control_in_temp;
 	int get_flag = 10; 
 	int packets_sent = 0;
-	//$display ($time, "ns:  [DRIVER] Driver Started");
     fork
 	    forever
 	    begin
-	      	in_box.get(pkt2send); // grab the packet in the q
+	      	in_box.get(pkt2send); 
 			packets_sent++;
 		  	control_in_temp = {pkt2send.operation_gen, pkt2send.immp_regn_op_gen, pkt2send.opselect_gen};
-			//$display ($time, "[DRIVER] Sending in new packet BEGIN");
 		  	this.payload_control_in 	=	control_in_temp;
 		  	this.payload_src1 		= 	pkt2send.src1; 
 		  	this.payload_src2 		= 	pkt2send.src2;	
@@ -38,17 +35,12 @@ task Driver::start();
 			this.payload_enable 		= 	pkt2send.enable;
 	      				
 	 	     	send();
-			//$display ($time, "ns:  [DRIVER] Sending in new packet END");
-			//$display ($time, "ns:  [DRIVER] Number of packets sent = %d", packets_sent);
 	     		out_box.put(pkt2send);
-			//$display ($time,  "ns:  [DRIVER] The number of Packets in the Generator Mailbox = %d", in_box.num());
 			if(in_box.num() == 0)
 			begin
 				break;
 			end
 		  	@(Execute.cb);
 	    end
-	join_none	
-	//$display ($time,  "[DRIVER] DRIVER Forking of process is finished");		
+	join_none		
 endtask
-
