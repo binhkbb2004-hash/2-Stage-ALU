@@ -6,10 +6,10 @@ class ReceiverBase;
 	string   name;		
 	OutputPacket   pkt2cmp;		
 	reg	[`REGISTER_WIDTH-1:0]	aluout2cmp;
-	reg				mem_en2cmp;
+	reg			mem_en2cmp;
 	reg	[`REGISTER_WIDTH-1:0]	memout2cmp;
 	reg				carry2cmp;
-	reg 			      prev_mem_en = 0;
+	reg 		prev_mem_en = 0;
 	reg [`REGISTER_WIDTH-1:0] prev_memout = 0;
 
 	//Probe signal interface

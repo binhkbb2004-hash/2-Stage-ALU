@@ -14,11 +14,11 @@ class Scoreboard;
 	reg	[`REGISTER_WIDTH-1:0] 	memout_chk;
 
 	reg	[`REGISTER_WIDTH-1:0]	aluin1_chk =0 , aluin2_chk=0; 
-	reg	[2:0]			opselect_chk=0;
-	reg	[2:0]			operation_chk=0;	
-	reg	[4:0]          		shift_number_chk=0;
+	reg	[2:0]		opselect_chk=0;
+	reg	[2:0]		operation_chk=0;	
+	reg	[4:0]       shift_number_chk=0;
 	reg				enable_shift_chk=0, enable_arith_chk=0;
-	reg	[16:0] 			aluout_half_chk;
+	reg	[16:0] 		aluout_half_chk;
 	reg				carry_chk = 0;
 
 	int pass_count = 0;
